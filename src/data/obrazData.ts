@@ -18,7 +18,7 @@ export const BARBERSHOP_INFO: BarbershopInfo = {
   brandName: "OBRAZ",
   subLabel: "БАРБЕРШОП",
   city: "Тирасполь",
-  address: "Strada Lunaciarski, 24a, Tiraspol",
+  address: "Улица Луначарского, 24a, город Тирасполь",
   bookingUrl: "https://obrazbarbershop.altegio.me",
   logoUrl: "/images/gallery/logotype.png",
   currency: "руб.",
