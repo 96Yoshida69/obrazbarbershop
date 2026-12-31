@@ -1,106 +1,35 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
+import { useAudioSync } from "../../context/useAudioSync";
 import "./MusicBar.scss";
 
-interface Track {
-  id: string;
-  title: string;
-  src: string;
-}
-
-const TRACKS: Track[] = [
-  {
-    id: "worth-it",
-    title: "Fifth Harmony — Worth It",
-    src: "/audio/Fifth Harmony, Kid Ink - Worth It.mp3",
-  },
-  {
-    id: "talk-dirty",
-    title: "Jason Derulo — Talk Dirty",
-    src: "/audio/Jason Derulo и 2 Chainz - Talk Dirty.mp3",
-  },
-  {
-    id: "gdfr",
-    title: "Flo Rida — GDFR",
-    src: "/audio/Flo Rida - GDFR (feat. Sage The Gemini & Lookas).mp3",
-  },
-];
-
 export const MusicBar: React.FC = () => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [trackIndex, setTrackIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const {
+    currentTrack,
+    isSongPlaying,
+    isSongUnlockReady,
+    hasError,
+    toggleSong,
+    prevTrack,
+    nextTrack,
+  } = useAudioSync();
 
-  const currentTrack = TRACKS[trackIndex];
-  const encodedSrc = encodeURI(currentTrack.src);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = 0.28;
-  }, []);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !isPlaying) return;
-
-    audio
-      .play()
-      .then(() => {
-        setHasError(false);
-      })
-      .catch(() => {
-        setIsPlaying(false);
-        setHasError(true);
-      });
-  }, [trackIndex, isPlaying]);
-
-  const togglePlay = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
-    } else {
-      audio
-        .play()
-        .then(() => {
-          setHasError(false);
-          setIsPlaying(true);
-        })
-        .catch(() => setHasError(true));
-    }
-  };
-
-  const handleNext = () => {
-    setHasError(false);
-    setTrackIndex((prev) => (prev + 1) % TRACKS.length);
-  };
-
-  const handlePrev = () => {
-    setHasError(false);
-    setTrackIndex((prev) => (prev - 1 + TRACKS.length) % TRACKS.length);
-  };
+  const labelText = hasError
+    ? `Не найден: ${currentTrack.title}`
+    : !isSongUnlockReady
+    ? "Ждём конец видео..."
+    : isSongPlaying
+    ? `Играет: ${currentTrack.title}`
+    : `Музыка: ${currentTrack.title}`;
 
   return (
     <aside className="music-bar" aria-label="Фоновый плеер">
-      <audio
-        ref={audioRef}
-        src={encodedSrc}
-        preload="none"
-        onEnded={handleNext}
-        onError={() => {
-          setIsPlaying(false);
-          setHasError(true);
-        }}
-      />
-
       <div className="music-bar__pill">
         <button
           type="button"
           className="music-bar__nav"
-          onClick={handlePrev}
+          onClick={() => void prevTrack()}
+          disabled={!isSongUnlockReady}
+          aria-disabled={!isSongUnlockReady}
           aria-label="Предыдущий трек"
         >
           ‹
@@ -109,23 +38,24 @@ export const MusicBar: React.FC = () => {
         <button
           type="button"
           className="music-bar__btn"
-          onClick={togglePlay}
-          aria-pressed={isPlaying}
+          onClick={() => void toggleSong()}
+          disabled={!isSongUnlockReady}
+          aria-disabled={!isSongUnlockReady}
+          aria-pressed={isSongPlaying}
         >
-          <span className="music-bar__dot" data-active={isPlaying} />
-          <span className="music-bar__label">
-            {hasError
-              ? `Не найден: ${currentTrack.title}`
-              : isPlaying
-              ? `Играет: ${currentTrack.title}`
-              : `Музыка: ${currentTrack.title}`}
-          </span>
+          <span
+            className="music-bar__dot"
+            data-active={isSongUnlockReady && isSongPlaying}
+          />
+          <span className="music-bar__label">{labelText}</span>
         </button>
 
         <button
           type="button"
           className="music-bar__nav"
-          onClick={handleNext}
+          onClick={() => void nextTrack()}
+          disabled={!isSongUnlockReady}
+          aria-disabled={!isSongUnlockReady}
           aria-label="Следующий трек"
         >
           ›

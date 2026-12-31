@@ -1,6 +1,7 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BARBERSHOP_INFO } from "../../data/obrazData";
 import { BookingButton } from "../../components/BookingButton/BookingButton";
+import { useAudioSync } from "../../context/useAudioSync";
 import "./Hero.scss";
 
 interface HeroProps {
@@ -11,19 +12,59 @@ export const Hero: React.FC<HeroProps> = ({
   videoSrc = "/videos/main-video.mp4",
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const registeredRef = useRef(false);
+
+  const {
+    registerVideoControls,
+    notifyVideoEnded,
+    toggleVideoSound,
+    videoMuted,
+  } = useAudioSync();
+
   const [videoState, setVideoState] = useState<"loading" | "ready" | "error">(
     videoSrc ? "loading" : "error"
   );
   const [isPaused, setIsPaused] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
   const [errorHint, setErrorHint] = useState("");
 
-  const startPlayback = useCallback(() => {
+  const handleVideoReady = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    video.muted = true;
-    setIsMuted(true);
+    setVideoState("ready");
+    setErrorHint("");
+
+    if (!registeredRef.current) {
+      registeredRef.current = true;
+      registerVideoControls({
+        setMuted: (muted) => {
+          video.muted = muted;
+        },
+        restartLoop: async () => {
+          video.currentTime = 0;
+          await video.play();
+        },
+        play: async () => {
+          await video.play();
+        },
+      });
+    }
+  }, [registerVideoControls]);
+
+  useEffect(() => {
+    registeredRef.current = false;
+  }, [videoSrc]);
+
+  useEffect(() => {
+    return () => {
+      registerVideoControls(null);
+    };
+  }, [registerVideoControls]);
+
+  const resumePlayback = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
     setErrorHint("");
 
     video
@@ -37,22 +78,6 @@ export const Hero: React.FC<HeroProps> = ({
         setIsPaused(true);
       });
   }, []);
-
-  const toggleSound = () => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const nextMuted = !isMuted;
-    video.muted = nextMuted;
-    setIsMuted(nextMuted);
-
-    if (!nextMuted) {
-      video
-        .play()
-        .then(() => setIsPaused(false))
-        .catch(() => {});
-    }
-  };
 
   return (
     <section className="hero">
@@ -98,7 +123,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 className="booking-btn booking-btn--ghost"
-                onClick={startPlayback}
+                onClick={resumePlayback}
               >
                 ▶ Запустить видео
               </button>
@@ -107,9 +132,9 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 className="booking-btn booking-btn--ghost"
-                onClick={toggleSound}
+                onClick={() => void toggleVideoSound()}
               >
-                {isMuted ? "🔇 Звук видео" : "🔊 Выкл. звук"}
+                {videoMuted ? "🔇 Звук видео" : "🔊 Выкл. звук"}
               </button>
             )}
           </div>
@@ -134,14 +159,13 @@ export const Hero: React.FC<HeroProps> = ({
                 className={`hero__video ${
                   videoState === "ready" ? "hero__video--ready" : ""
                 }`}
-                autoPlay
                 muted
-                loop
                 playsInline
                 preload="auto"
                 poster="/images/gallery/zal-12.jpg"
-                onLoadedMetadata={startPlayback}
-                onCanPlay={startPlayback}
+                onLoadedMetadata={handleVideoReady}
+                onCanPlay={handleVideoReady}
+                onEnded={notifyVideoEnded}
                 onPlay={() => {
                   setVideoState("ready");
                   setIsPaused(false);
