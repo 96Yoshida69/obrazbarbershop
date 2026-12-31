@@ -1,0 +1,93 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.footer {
+  padding-block: 36px 44px;
+  background: var(--bg-surface);
+
+  &__inner {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    @include tablet {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  &__brand {
+    font-family: $font-display;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+
+    span {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+  }
+
+  &__address {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__ig-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: $radius-sm;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--accent-ink);
+    background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+    box-shadow: 0 8px 24px var(--glow);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+
+    &::after {
+      content: "↗";
+      font-size: 0.92em;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow: 0 12px 30px var(--glow);
+    }
+  }
+
+  &__top-btn {
+    padding: 11px 16px;
+    border-radius: $radius-sm;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+  }
+}

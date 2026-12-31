@@ -1,0 +1,252 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.barbers {
+  padding-block: 68px;
+  border-bottom: 1px solid var(--border-subtle);
+
+  &__inner {
+    @include container;
+  }
+
+  &__header {
+    margin-bottom: 24px;
+  }
+
+  &__eyebrow {
+    display: block;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+  }
+
+  &__title {
+    font-family: $font-display;
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.12;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+
+    @include tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @include desktop {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  &__card {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 22px 16px 18px;
+    border-radius: $radius-md;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    transition: transform 0.25s ease, border-color 0.25s ease,
+      box-shadow 0.25s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: var(--card-shadow);
+    }
+
+    &--lead {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft), var(--card-shadow);
+    }
+
+    &--unavailable {
+      border-style: solid;
+      border-color: var(--border-subtle);
+      box-shadow: none;
+      filter: saturate(0.28);
+
+      &:hover {
+        transform: none;
+        border-color: var(--border-subtle);
+        box-shadow: none;
+      }
+
+      .barbers__photo-wrap {
+        border-color: var(--border-subtle);
+        box-shadow: none;
+
+        img {
+          filter: grayscale(0.65) brightness(0.76);
+        }
+      }
+
+      .barbers__role,
+      .barbers__name,
+      .barbers__meta {
+        opacity: 0.62;
+      }
+    }
+  }
+
+  &__photo-wrap {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--border-subtle);
+    background: var(--bg-elevated);
+
+    @include desktop {
+      width: 108px;
+      height: 108px;
+    }
+
+    .barbers__card--lead & {
+      border-color: var(--accent);
+      box-shadow: 0 0 22px var(--glow);
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+    box-shadow: 0 4px 12px var(--glow);
+
+    &--muted {
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      box-shadow: none;
+      opacity: 0.85;
+    }
+  }
+
+  &__body {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  &__role {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  &__name {
+    font-family: $font-display;
+    font-size: 1.35rem;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  &__meta {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin: 0 0 14px;
+  }
+
+  &__cta {
+    margin-top: auto;
+    width: 100%;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: $radius-sm;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+    color: var(--accent-ink);
+    box-shadow: 0 8px 24px var(--glow);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+
+    &::after {
+      content: "↗";
+      font-size: 0.92em;
+      transition: transform 0.2s ease;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow: 0 12px 30px var(--glow);
+
+      &::after {
+        transform: translate(2px, -2px);
+      }
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    &--muted {
+      cursor: not-allowed;
+      pointer-events: none;
+      opacity: 0.42;
+      filter: grayscale(0.7) brightness(0.82);
+      box-shadow: none;
+
+      &::after {
+        transform: none;
+      }
+
+      &:hover {
+        transform: none;
+        filter: grayscale(0.7) brightness(0.82);
+        box-shadow: none;
+
+        &::after {
+          transform: none;
+        }
+      }
+    }
+  }
+}

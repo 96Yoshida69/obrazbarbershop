@@ -1,0 +1,157 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: 56px 64px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+
+  @include desktop {
+    padding-block: 76px 84px;
+  }
+
+  &__edge-glow {
+    position: absolute;
+    top: 8%;
+    width: 340px;
+    height: 460px;
+    border-radius: 999px;
+    filter: blur(96px);
+    pointer-events: none;
+    z-index: 0;
+
+    &--left {
+      left: -140px;
+      background: var(--hero-glow-a);
+    }
+
+    &--right {
+      right: -140px;
+      background: var(--hero-glow-b);
+      box-shadow: 0 0 120px var(--glow);
+    }
+  }
+
+  &__inner {
+    @include container;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+
+    @include desktop {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 44px;
+    }
+  }
+
+  &__content {
+    min-width: 0;
+  }
+
+  &__topline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  &__eyebrow {
+    color: var(--accent);
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  &__live-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--bg-glass);
+    border: 1px solid var(--accent);
+    color: var(--text-primary);
+    backdrop-filter: blur(8px);
+  }
+
+  &__title {
+    font-family: $font-display;
+    font-size: clamp(2.2rem, 5.2vw, 4rem);
+    line-height: 1.04;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 18px;
+
+    span {
+      color: var(--accent);
+    }
+  }
+
+  &__subtitle {
+    color: var(--text-secondary);
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    max-width: 540px;
+    margin: 0 0 28px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__media {
+    min-width: 0;
+  }
+
+  &__frame {
+    position: relative;
+    border-radius: $radius-lg;
+    overflow: hidden;
+    border: 1px solid var(--accent);
+    background: var(--bg-surface);
+    box-shadow: 0 0 0 1px var(--accent-soft), 0 20px 54px rgba(0, 0, 0, 0.35),
+      -24px 0 60px var(--accent-soft), 24px 0 68px var(--glow);
+    aspect-ratio: 4 / 5;
+    max-height: 540px;
+    margin-inline: auto;
+
+    @include desktop {
+      max-height: 580px;
+    }
+  }
+
+  &__poster,
+  &__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #0b0b0d;
+  }
+
+  &__poster {
+    opacity: 1;
+    transition: opacity 0.4s ease;
+
+    &--hidden {
+      opacity: 0;
+    }
+  }
+
+  &__video {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+
+    &--ready {
+      opacity: 1;
+    }
+  }
+}
