@@ -121,7 +121,11 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
     const controls = videoControlsRef.current;
     if (!controls) return;
 
+    // Приоритет у видео: гасим песню и разрешаем повторную эстафету после этого круга
     pauseSong();
+    hasVideoFinishedOnceRef.current = false;
+    handoverInProgressRef.current = false;
+    setHasVideoFinishedOnce(false);
     controls.setMuted(false);
     setVideoMuted(false);
     await controls.play().catch(() => {});
@@ -161,7 +165,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
 
     void (async () => {
       try {
-        await playSongAt(0, true);
+        await playSongAt(trackIndex, false);
       } finally {
         if (controls) {
           controls.setMuted(true);
@@ -171,7 +175,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
         handoverInProgressRef.current = false;
       }
     })();
-  }, [playSongAt]);
+  }, [playSongAt, trackIndex]);
 
   const registerVideoControls = useCallback(
     (controls: VideoAudioControls | null) => {
