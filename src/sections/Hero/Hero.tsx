@@ -13,6 +13,7 @@ export const Hero: React.FC<HeroProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const registeredRef = useRef(false);
+  const restartInProgressRef = useRef(false);
 
   const {
     registerVideoControls,
@@ -41,8 +42,14 @@ export const Hero: React.FC<HeroProps> = ({
           video.muted = muted;
         },
         restartLoop: async () => {
-          video.currentTime = 0;
-          await video.play();
+          restartInProgressRef.current = true;
+          try {
+            video.currentTime = 0;
+            await video.play();
+            setIsPaused(false);
+          } finally {
+            restartInProgressRef.current = false;
+          }
         },
         play: async () => {
           await video.play();
@@ -78,6 +85,11 @@ export const Hero: React.FC<HeroProps> = ({
         setIsPaused(true);
       });
   }, []);
+
+  const handleEnded = useCallback(() => {
+    restartInProgressRef.current = true;
+    notifyVideoEnded();
+  }, [notifyVideoEnded]);
 
   return (
     <section className="hero">
@@ -165,12 +177,17 @@ export const Hero: React.FC<HeroProps> = ({
                 poster="/images/gallery/zal-12.jpg"
                 onLoadedMetadata={handleVideoReady}
                 onCanPlay={handleVideoReady}
-                onEnded={notifyVideoEnded}
+                onEnded={handleEnded}
                 onPlay={() => {
+                  restartInProgressRef.current = false;
                   setVideoState("ready");
                   setIsPaused(false);
                 }}
-                onPause={() => setIsPaused(true)}
+                onPause={() => {
+                  const video = videoRef.current;
+                  if (restartInProgressRef.current || video?.ended) return;
+                  setIsPaused(true);
+                }}
                 onError={() => {
                   const code = videoRef.current?.error?.code;
                   setVideoState("error");

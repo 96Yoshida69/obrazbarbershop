@@ -29,45 +29,48 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
 
   const currentTrack = MUSIC_TRACKS[trackIndex];
 
-  const clearFade = () => {
+  const clearFade = useCallback(() => {
     if (fadeRafRef.current !== null) {
       cancelAnimationFrame(fadeRafRef.current);
       fadeRafRef.current = null;
     }
     fadingOutRef.current = false;
-  };
+  }, []);
 
-  const fadeVolume = (
-    audio: HTMLAudioElement,
-    from: number,
-    to: number,
-    ms: number,
-    onDone?: () => void
-  ) => {
-    clearFade();
-    const start = performance.now();
-    audio.volume = from;
+  const fadeVolume = useCallback(
+    (
+      audio: HTMLAudioElement,
+      from: number,
+      to: number,
+      ms: number,
+      onDone?: () => void
+    ) => {
+      clearFade();
+      const start = performance.now();
+      audio.volume = from;
 
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / ms);
-      audio.volume = from + (to - from) * p;
-      if (p < 1) {
-        fadeRafRef.current = requestAnimationFrame(step);
-      } else {
-        fadeRafRef.current = null;
-        onDone?.();
-      }
-    };
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / ms);
+        audio.volume = from + (to - from) * p;
+        if (p < 1) {
+          fadeRafRef.current = requestAnimationFrame(step);
+        } else {
+          fadeRafRef.current = null;
+          onDone?.();
+        }
+      };
 
-    fadeRafRef.current = requestAnimationFrame(step);
-  };
+      fadeRafRef.current = requestAnimationFrame(step);
+    },
+    [clearFade]
+  );
 
   const pauseSong = useCallback(() => {
     clearFade();
     const audio = audioRef.current;
     if (audio) audio.pause();
     setIsSongPlaying(false);
-  }, []);
+  }, [clearFade]);
 
   const muteVideoHard = useCallback(() => {
     videoControlsRef.current?.setMuted(true);
@@ -80,6 +83,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
       if (!audio || MUSIC_TRACKS.length === 0) return;
 
       // Жёсткий приоритет видео: при старте песни всегда глушим видео
+      clearFade();
       muteVideoHard();
       setHasError(false);
 
@@ -91,22 +95,26 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
       const isSameTrack = audio.src === nextUrl;
 
       setTrackIndex(safeIndex);
+      audio.muted = false;
+      audio.preload = "auto";
+
       if (!isSameTrack || forceRestart) {
         audio.src = encodedPath;
         audio.currentTime = 0;
+        audio.load();
       }
 
-      audio.volume = 0;
+      audio.volume = 0.02;
       try {
         await audio.play();
         setIsSongPlaying(true);
-        fadeVolume(audio, 0, TARGET_VOLUME, FADE_MS);
+        fadeVolume(audio, audio.volume, TARGET_VOLUME, FADE_MS);
       } catch {
         setIsSongPlaying(false);
         setHasError(true);
       }
     },
-    [muteVideoHard]
+    [clearFade, fadeVolume, muteVideoHard]
   );
 
   const enableVideoSound = useCallback(async () => {
@@ -149,12 +157,20 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
     if (controls) {
       controls.setMuted(true);
       setVideoMuted(true);
-      void controls.restartLoop().catch(() => {});
     }
 
-    void playSongAt(0, true).finally(() => {
-      handoverInProgressRef.current = false;
-    });
+    void (async () => {
+      try {
+        await playSongAt(0, true);
+      } finally {
+        if (controls) {
+          controls.setMuted(true);
+          setVideoMuted(true);
+          await controls.restartLoop().catch(() => {});
+        }
+        handoverInProgressRef.current = false;
+      }
+    })();
   }, [playSongAt]);
 
   const registerVideoControls = useCallback(
@@ -224,15 +240,23 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
       setHasError(true);
     };
 
+    const onPause = () => {
+      if (!fadingOutRef.current) {
+        setIsSongPlaying(false);
+      }
+    };
+
     audio.addEventListener("timeupdate", onTimeUpdate);
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("error", onError);
+    audio.addEventListener("pause", onPause);
     return () => {
       audio.removeEventListener("timeupdate", onTimeUpdate);
       audio.removeEventListener("ended", onEnded);
       audio.removeEventListener("error", onError);
+      audio.removeEventListener("pause", onPause);
     };
-  }, [isSongPlaying, trackIndex, playSongAt]);
+  }, [isSongPlaying, trackIndex, playSongAt, fadeVolume]);
 
   return (
     <AudioSyncContext.Provider
@@ -262,7 +286,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
         },
       }}
     >
-      <audio ref={audioRef} preload="none" />
+      <audio ref={audioRef} preload="metadata" />
       {children}
     </AudioSyncContext.Provider>
   );
