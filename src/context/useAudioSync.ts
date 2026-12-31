@@ -1,18 +1,21 @@
 import { createContext, useContext } from "react";
-import type { Track } from "./audioTracks";
+import { MUSIC_TRACKS } from "./audioTracks";
+
+export type MusicTrack = (typeof MUSIC_TRACKS)[number];
 
 export interface VideoAudioControls {
   setMuted: (muted: boolean) => void;
-  play: () => Promise<void>;
   restartLoop: () => Promise<void>;
+  play: () => Promise<void>;
 }
 
 export interface AudioSyncContextValue {
-  tracks: Track[];
-  currentTrack: Track;
+  tracks: readonly MusicTrack[];
+  currentTrack: MusicTrack;
   trackIndex: number;
   isSongPlaying: boolean;
   isSongUnlockReady: boolean;
+  hasVideoFinishedOnce: boolean;
   hasError: boolean;
   videoMuted: boolean;
   registerVideoControls: (controls: VideoAudioControls | null) => void;
@@ -28,10 +31,10 @@ export const AudioSyncContext = createContext<AudioSyncContextValue | null>(
   null
 );
 
-export const useAudioSync = (): AudioSyncContextValue => {
+export function useAudioSync(): AudioSyncContextValue {
   const ctx = useContext(AudioSyncContext);
   if (!ctx) {
     throw new Error("useAudioSync must be used inside AudioSyncProvider");
   }
   return ctx;
-};
+}

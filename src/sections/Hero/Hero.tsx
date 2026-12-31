@@ -18,6 +18,7 @@ export const Hero: React.FC<HeroProps> = ({
   const {
     registerVideoControls,
     notifyVideoEnded,
+    hasVideoFinishedOnce,
     toggleVideoSound,
     videoMuted,
   } = useAudioSync();
@@ -87,9 +88,27 @@ export const Hero: React.FC<HeroProps> = ({
   }, []);
 
   const handleEnded = useCallback(() => {
+    const video = videoRef.current;
+
+    if (!hasVideoFinishedOnce) {
+      restartInProgressRef.current = true;
+      notifyVideoEnded();
+      return;
+    }
+
+    if (!video) return;
     restartInProgressRef.current = true;
-    notifyVideoEnded();
-  }, [notifyVideoEnded]);
+    video.muted = true;
+    video.currentTime = 0;
+    void video
+      .play()
+      .then(() => {
+        setIsPaused(false);
+      })
+      .finally(() => {
+        restartInProgressRef.current = false;
+      });
+  }, [hasVideoFinishedOnce, notifyVideoEnded]);
 
   return (
     <section className="hero">

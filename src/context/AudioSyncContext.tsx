@@ -24,6 +24,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
   const [trackIndex, setTrackIndex] = useState(0);
   const [isSongPlaying, setIsSongPlaying] = useState(false);
   const [isSongUnlockReady, setIsSongUnlockReady] = useState(false);
+  const [hasVideoFinishedOnce, setHasVideoFinishedOnce] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [videoMuted, setVideoMuted] = useState(false);
 
@@ -82,7 +83,6 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
       const audio = audioRef.current;
       if (!audio || MUSIC_TRACKS.length === 0) return;
 
-      // Жёсткий приоритет видео: при старте песни всегда глушим видео
       clearFade();
       muteVideoHard();
       setHasError(false);
@@ -121,7 +121,6 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
     const controls = videoControlsRef.current;
     if (!controls) return;
 
-    // Приоритет у видео: сначала гасим песню
     pauseSong();
     controls.setMuted(false);
     setVideoMuted(false);
@@ -151,6 +150,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
     }
     handoverInProgressRef.current = true;
     hasVideoFinishedOnceRef.current = true;
+    setHasVideoFinishedOnce(true);
     setIsSongUnlockReady(true);
 
     const controls = videoControlsRef.current;
@@ -179,6 +179,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
       if (!controls) return;
 
       hasVideoFinishedOnceRef.current = false;
+      setHasVideoFinishedOnce(false);
       handoverInProgressRef.current = false;
       setIsSongUnlockReady(false);
       pauseSong();
@@ -266,6 +267,7 @@ export const AudioSyncProvider: React.FC<{ children: ReactNode }> = ({
         trackIndex,
         isSongPlaying,
         isSongUnlockReady,
+        hasVideoFinishedOnce,
         hasError,
         videoMuted,
         registerVideoControls,
